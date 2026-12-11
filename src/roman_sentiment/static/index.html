@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roman Urdu Sentiment</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; color: #222; }
+  h1 { font-size: 1.4rem; margin-bottom: 4px; }
+  p.sub { color: #666; margin-top: 0; }
+  textarea { width: 100%; box-sizing: border-box; height: 90px; padding: 10px; font: inherit; font-size: 1rem; border: 1px solid #ccc; border-radius: 6px; }
+  button { margin-top: 8px; padding: 8px 18px; font-size: 1rem; border: 0; border-radius: 6px; background: #1f6feb; color: #fff; cursor: pointer; }
+  .examples span { display: inline-block; margin: 6px 6px 0 0; padding: 3px 8px; background: #f1f1f1; border-radius: 12px; font-size: .85rem; cursor: pointer; }
+  #result { margin-top: 24px; display: none; }
+  .label { font-size: 1.5rem; font-weight: 600; }
+  .pos { color: #1a7f37; } .neg { color: #cf222e; }
+  .bar { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin: 8px 0 16px; }
+  .bar div { height: 100%; }
+  .chip { display: inline-block; margin: 3px; padding: 2px 8px; border-radius: 10px; font-size: .85rem; }
+  .chip.p { background: #dafbe1; } .chip.n { background: #ffebe9; }
+  .note { color: #888; font-size: .85rem; }
+</style>
+</head>
+<body>
+<h1>Roman Urdu Sentiment</h1>
+<p class="sub">Type a review in Roman Urdu and see if it's positive or negative.</p>
+
+<textarea id="text" placeholder="e.g. khana bohat acha tha lekin delivery late thi"></textarea>
+<div class="examples" id="examples"></div>
+<button id="go">Analyze</button>
+
+<div id="result">
+  <div class="label" id="label"></div>
+  <div class="bar"><div id="bar"></div></div>
+  <div id="words"></div>
+  <p class="note" id="note"></p>
+</div>
+
+<script>
+const examples = ["khana bohot accha nhi tha", "delivery late thi lekin taste zabardast tha",
+                  "paisay zaya ho gaye", "rider bohat tameez wala tha", "not recommended"];
+const ex = document.getElementById("examples");
+examples.forEach(t => {
+  const s = document.createElement("span");
+  s.textContent = t;
+  s.onclick = () => { document.getElementById("text").value = t; analyze(); };
+  ex.appendChild(s);
+});
+
+async function analyze() {
+  const text = document.getElementById("text").value.trim();
+  if (!text) return;
+  const res = await fetch("/api/predict", {method: "POST", headers: {"Content-Type": "application/json"},
+                                          body: JSON.stringify({text})});
+  const r = await res.json();
+  const isPos = r.label === "pos";
+  const label = document.getElementById("label");
+  label.textContent = (isPos ? "Positive" : "Negative") + " (" + Math.round(r.confidence * 100) + "%)";
+  label.className = "label " + (isPos ? "pos" : "neg");
+  const bar = document.getElementById("bar");
+  bar.style.width = Math.round(r.confidence * 100) + "%";
+  bar.style.background = isPos ? "#2da44e" : "#cf222e";
+
+  const words = document.getElementById("words");
+  words.innerHTML = "";
+  r.word_scores.forEach(([w, s]) => {
+    const c = document.createElement("span");
+    c.className = "chip " + (s > 0 ? "p" : "n");
+    const name = w === "LEX_POS" ? "positive word" : w === "LEX_NEG" ? "negative word" : w.replace("NOT_", "not ");
+    c.textContent = name + " " + (s > 0 ? "+" : "") + s.toFixed(1);
+    words.appendChild(c);
+  });
+  document.getElementById("note").textContent =
+    r.unknown_ratio > 0.6 ? "Most of these words are new to the model, so this is a weak guess." : "";
+  document.getElementById("result").style.display = "block";
+}
+document.getElementById("go").onclick = analyze;
+document.getElementById("text").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); analyze(); }
+});
+</script>
+</body>
+</html>
