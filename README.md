@@ -16,7 +16,7 @@ Most sentiment tools only work on English or Urdu script. Roman Urdu has no fixe
 pip install git+https://github.com/mirmueezakhtar/roman-urdu-sentiment.git
 ```
 
-Python 3.8+.
+Python 3.10+.
 
 ## Use it from Python
 
