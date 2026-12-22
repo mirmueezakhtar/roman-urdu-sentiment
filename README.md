@@ -8,7 +8,7 @@ You can use it as a Python library, as a command line tool, on a whole CSV file,
 
 ![screenshot](docs/screenshot.png)
 
-Most sentiment tools only work on English or Urdu script. Roman Urdu has no fixed spelling (`bohat` / `bohot` / `bahut` / `bht`), mixes English in, and says "not" in a different place, so English models do badly on it. I built this for my NLP course and then made it usable.
+Most sentiment tools only work on English or Urdu script. Roman Urdu has no fixed spelling (`bohat` / `bohot` / `bahut` / `bht`), mixes English in, and says "not" in a different place, so English models do badly on it.
 
 ## Install
 
